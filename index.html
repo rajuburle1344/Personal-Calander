@@ -7,18 +7,21 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Daily Calendar & Planner</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    /* =========================================
+       DESIGN TOKENS & NATIVE DEVICE FONT
+       ========================================= */
     :root {
       --bg: #FFFFFF;
       --card-bg: #F6F6F8;
       --text-primary: #17171A;
       --text-secondary: #8A8A93;
-      --text-muted: #B0B0B8;
+      --text-muted: #B8B8C2;
       --purple-soft: #EBE6FE;
       --purple-accent: #8B6CEB;
+      --fest-orange: #F97316;
+      --fest-bg: #FFF7ED;
+      --fest-border: #FFEDD5;
       --water-blue-1: #5CB6FF;
       --water-blue-2: #8FD0FF;
       --dark-btn: #1D1D21;
@@ -33,7 +36,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
-      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
     }
 
     html, body {
@@ -49,58 +52,54 @@
       min-height: 100vh;
       margin: 0 auto;
       background: var(--bg);
-      padding: calc(var(--safe-top) + 14px) 20px calc(var(--safe-bottom) + 96px);
+      padding: calc(var(--safe-top) + 14px) 18px calc(var(--safe-bottom) + 96px);
       position: relative;
-      box-shadow: 0 0 40px rgba(0,0,0,0.04);
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
     }
 
-    /* Header */
+    /* =========================================
+       HEADER
+       ========================================= */
     .header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
-    .header-title-btn {
+    .header-left {
       display: flex;
-      align-items: center;
-      gap: 6px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      padding: 4px 0;
-      color: var(--text-primary);
+      flex-direction: column;
     }
 
     .header-title {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
-      letter-spacing: -0.6px;
-      line-height: 1.1;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
     }
 
-    .header-chevron {
-      width: 18px;
-      height: 18px;
+    .header-sub {
+      font-size: 12px;
+      font-weight: 600;
       color: var(--text-secondary);
-      transition: transform 0.2s;
+      margin-top: 2px;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .streak-pill {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
       background: #FFFFFF;
       border: 1px solid var(--border-light);
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-      padding: 7px 14px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 14px;
       font-weight: 700;
@@ -108,112 +107,278 @@
       cursor: pointer;
     }
 
-    .icon-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
+    .today-pill {
+      background: var(--purple-soft);
+      color: var(--purple-accent);
       border: none;
-      background: transparent;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
       cursor: pointer;
-      color: var(--text-primary);
-      position: relative;
     }
 
-    .icon-btn:active {
-      background: var(--card-bg);
-    }
-
-    /* Weekly Calendar Strip */
-    .week-strip {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 4px;
-      margin-bottom: 20px;
-    }
-
-    .day-cell {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 8px 4px 10px;
-      border-radius: 22px;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.15s ease;
-      position: relative;
-      user-select: none;
-    }
-
-    .day-cell:active {
+    .today-pill:active,
+    .streak-pill:active {
       transform: scale(0.95);
     }
 
-    .day-cell.selected {
-      background: var(--purple-soft);
+    /* =========================================
+       INLINE FULL MONTH CALENDAR CARD
+       ========================================= */
+    .calendar-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      padding: 16px 14px 14px;
+      margin-bottom: 16px;
     }
 
-    .day-name {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 8px;
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding: 0 4px;
     }
 
-    .day-cell.selected .day-name {
+    .cal-month-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .cal-nav-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .cal-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      border: none;
+      background: #FFFFFF;
       color: var(--text-primary);
+      font-size: 18px;
       font-weight: 700;
-    }
-
-    .day-num {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #FAFAFC;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .cal-nav-btn:active {
+      transform: scale(0.92);
+    }
+
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      text-align: center;
+      margin-bottom: 6px;
+    }
+
+    .cal-weekdays span {
+      font-size: 11px;
       font-weight: 700;
+      color: var(--text-secondary);
+      padding: 4px 0;
+    }
+
+    .cal-weekdays span.sun {
+      color: #EF4444;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+    }
+
+    .cal-cell {
+      height: 40px;
+      border-radius: 14px;
+      border: none;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      font-size: 14px;
+      font-weight: 600;
       color: var(--text-primary);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+      transition: background 0.15s ease, transform 0.1s ease;
     }
 
-    .day-cell.selected .day-num {
+    .cal-cell:active {
+      transform: scale(0.92);
+    }
+
+    .cal-cell.other-month {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .cal-cell.is-sunday:not(.is-selected):not(.other-month) {
+      color: #EF4444;
+    }
+
+    .cal-cell.is-today:not(.is-selected) {
       background: #FFFFFF;
-      box-shadow: 0 2px 8px rgba(139, 108, 235, 0.15);
+      box-shadow: inset 0 0 0 1.8px var(--purple-accent);
+      font-weight: 800;
     }
 
-    .day-dot {
+    .cal-cell.is-selected {
+      background: var(--purple-accent);
+      color: #FFFFFF;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(139, 108, 235, 0.3);
+    }
+
+    .cell-dots {
+      display: flex;
+      gap: 3px;
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .dot-fest {
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      margin-top: 5px;
-      background: transparent;
+      background: var(--fest-orange);
     }
 
-    .day-cell.selected .day-dot {
+    .dot-task {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
       background: var(--purple-accent);
     }
 
-    .day-cell.has-tasks:not(.selected) .day-dot {
-      background: #D1D1D8;
+    .cal-cell.is-selected .dot-fest {
+      background: #FDE047;
     }
 
-    /* Bento Grid */
+    .cal-cell.is-selected .dot-task {
+      background: #FFFFFF;
+    }
+
+    /* Month Festivals Strip */
+    .month-fest-box {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #E8E8EE;
+    }
+
+    .month-fest-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .month-fest-list {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+
+    .month-fest-list::-webkit-scrollbar {
+      display: none;
+    }
+
+    .fest-chip {
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .fest-chip.active {
+      background: var(--fest-bg);
+      border-color: var(--fest-orange);
+    }
+
+    .fest-chip-date {
+      font-weight: 800;
+      color: var(--fest-orange);
+    }
+
+    /* =========================================
+       SELECTED DATE FESTIVAL BANNER
+       ========================================= */
+    .festival-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: var(--fest-bg);
+      border: 1px solid var(--fest-border);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 16px;
+    }
+
+    .festival-banner.show {
+      display: flex;
+    }
+
+    .festival-banner-icon {
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .festival-banner-text {
+      flex: 1;
+    }
+
+    .festival-banner-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--fest-orange);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .festival-banner-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 1px;
+    }
+
+    /* =========================================
+       2x2 BENTO GRID
+       ========================================= */
     .bento-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
     }
 
     .bento-card {
       background: var(--card-bg);
       border-radius: var(--radius-card);
       padding: 16px;
-      height: 176px;
+      height: 172px;
       position: relative;
       overflow: hidden;
       display: flex;
@@ -250,7 +415,7 @@
       margin-top: 8px;
       font-size: 28px;
       font-weight: 800;
-      letter-spacing: -0.8px;
+      letter-spacing: -0.6px;
       z-index: 2;
       line-height: 1.1;
     }
@@ -283,11 +448,11 @@
 
     .water-add-btn {
       position: absolute;
-      bottom: 18px;
+      bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       background: #FFFFFF;
       border: none;
@@ -300,7 +465,6 @@
       color: #4678B2;
       cursor: pointer;
       z-index: 3;
-      transition: transform 0.15s ease;
     }
 
     .water-add-btn:active {
@@ -318,8 +482,8 @@
     }
 
     .gauge-svg {
-      width: 118px;
-      height: 118px;
+      width: 114px;
+      height: 114px;
       transform: rotate(135deg);
     }
 
@@ -347,9 +511,8 @@
     }
 
     .gauge-pct {
-      font-size: 23px;
+      font-size: 22px;
       font-weight: 800;
-      letter-spacing: -0.5px;
       line-height: 1.1;
     }
 
@@ -363,9 +526,9 @@
     /* Sleep Card */
     .sleep-value {
       margin-top: 8px;
-      font-size: 25px;
+      font-size: 24px;
       font-weight: 800;
-      letter-spacing: -0.6px;
+      letter-spacing: -0.4px;
       line-height: 1.1;
     }
 
@@ -381,7 +544,7 @@
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
       align-items: end;
-      height: 74px;
+      height: 72px;
       padding-top: 6px;
     }
 
@@ -404,7 +567,7 @@
     }
 
     .sleep-bar.active-day {
-      box-shadow: 0 0 0 2px rgba(246, 154, 123, 0.35);
+      box-shadow: 0 0 0 2px rgba(246, 154, 123, 0.4);
     }
 
     .sleep-day-lbl {
@@ -416,9 +579,8 @@
     /* Up Next Card */
     .upnext-title {
       margin-top: 8px;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.4px;
       line-height: 1.25;
       display: -webkit-box;
       -webkit-line-clamp: 2;
@@ -438,24 +600,25 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 56px;
+      font-size: 52px;
       line-height: 1;
       filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
       padding-bottom: 2px;
     }
 
-    /* My Tasks Section */
+    /* =========================================
+       MY TASKS SECTION
+       ========================================= */
     .section-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
     .section-title {
       font-size: 18px;
       font-weight: 800;
-      letter-spacing: -0.3px;
     }
 
     .toggle-done-btn {
@@ -477,9 +640,8 @@
       display: flex;
       align-items: center;
       gap: 14px;
-      padding: 14px 4px;
+      padding: 13px 4px;
       border-bottom: 1px solid var(--border-light);
-      transition: opacity 0.2s ease;
     }
 
     .task-item:last-child {
@@ -563,14 +725,16 @@
 
     .empty-state {
       text-align: center;
-      padding: 28px 16px;
+      padding: 24px 16px;
       color: var(--text-secondary);
       font-size: 14px;
       background: var(--card-bg);
       border-radius: 18px;
     }
 
-    /* Floating Action Button */
+    /* =========================================
+       FLOATING ACTION BUTTON
+       ========================================= */
     .fab-wrap {
       position: fixed;
       bottom: calc(var(--safe-bottom) + 18px);
@@ -591,16 +755,16 @@
       align-items: center;
       justify-content: center;
       font-size: 28px;
-      font-weight: 400;
       cursor: pointer;
-      transition: transform 0.15s ease;
     }
 
     .fab-btn:active {
       transform: scale(0.92);
     }
 
-    /* Modals / Bottom Sheets */
+    /* =========================================
+       BOTTOM SHEETS & TOAST
+       ========================================= */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -645,9 +809,6 @@
       font-size: 19px;
       font-weight: 800;
       margin-bottom: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
     }
 
     .form-group {
@@ -745,86 +906,6 @@
       cursor: pointer;
     }
 
-    /* Full Month Calendar Modal */
-    .cal-nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .cal-month-label {
-      font-size: 16px;
-      font-weight: 800;
-    }
-
-    .cal-nav-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: none;
-      background: var(--card-bg);
-      font-size: 16px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .cal-weekdays, .cal-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      text-align: center;
-    }
-
-    .cal-weekdays span {
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--text-secondary);
-      padding-bottom: 6px;
-    }
-
-    .cal-day-btn {
-      height: 40px;
-      border-radius: 12px;
-      border: none;
-      background: transparent;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--text-primary);
-      cursor: pointer;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .cal-day-btn.other-month {
-      color: var(--text-muted);
-    }
-
-    .cal-day-btn.is-today {
-      border: 1.5px solid var(--purple-accent);
-    }
-
-    .cal-day-btn.is-selected {
-      background: var(--purple-accent);
-      color: #FFFFFF;
-    }
-
-    .cal-day-btn .mini-dot {
-      width: 4px;
-      height: 4px;
-      border-radius: 50%;
-      background: var(--purple-accent);
-      position: absolute;
-      bottom: 4px;
-    }
-
-    .cal-day-btn.is-selected .mini-dot {
-      background: #FFFFFF;
-    }
-
     .toast {
       position: fixed;
       top: calc(var(--safe-top) + 14px);
@@ -838,7 +919,7 @@
       font-weight: 600;
       z-index: 100;
       transition: transform 0.25s ease;
-      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
       pointer-events: none;
     }
 
@@ -851,31 +932,53 @@
   <div class="app-shell">
     <!-- Top Header -->
     <header class="header">
-      <button class="header-title-btn" id="openCalendarBtn" aria-label="Open monthly calendar">
-        <span class="header-title" id="headerTitle">Today</span>
-        <svg class="header-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <polyline points="6 9 12 15 18 9"></polyline>
-        </svg>
-      </button>
+      <div class="header-left">
+        <div class="header-title" id="headerTitle">Today</div>
+        <div class="header-sub" id="headerSub"></div>
+      </div>
 
       <div class="header-actions">
+        <button class="today-pill" id="jumpTodayBtn">Today</button>
         <button class="streak-pill" id="streakBtn" title="Daily streak">
           <span>🔥</span>
           <span id="streakCount">7</span>
         </button>
-        <button class="icon-btn" id="jumpTodayBtn" title="Jump to Today" aria-label="Notifications and Today">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-          </svg>
-        </button>
       </div>
     </header>
 
-    <!-- Weekly Strip -->
-    <section class="week-strip" id="weekStrip"></section>
+    <!-- Full Month Calendar directly on Home Screen -->
+    <section class="calendar-card">
+      <div class="cal-header">
+        <div class="cal-month-title" id="calMonthTitle">December 2026</div>
+        <div class="cal-nav-group">
+          <button class="cal-nav-btn" id="prevMonthBtn" aria-label="Previous month">‹</button>
+          <button class="cal-nav-btn" id="nextMonthBtn" aria-label="Next month">›</button>
+        </div>
+      </div>
 
-    <!-- Bento Grid -->
+      <div class="cal-weekdays">
+        <span class="sun">Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+      </div>
+
+      <div class="cal-grid" id="calGrid"></div>
+
+      <!-- Festivals in current month -->
+      <div class="month-fest-box" id="monthFestBox">
+        <div class="month-fest-title">Festivals this month</div>
+        <div class="month-fest-list" id="monthFestList"></div>
+      </div>
+    </section>
+
+    <!-- Selected Day Festival Banner -->
+    <section class="festival-banner" id="festivalBanner">
+      <div class="festival-banner-icon" id="festBannerIcon">🪔</div>
+      <div class="festival-banner-text">
+        <div class="festival-banner-label">Festival / Special Day</div>
+        <div class="festival-banner-name" id="festBannerName"></div>
+      </div>
+    </section>
+
+    <!-- Bento Grid (2x2) -->
     <section class="bento-grid">
       <!-- Water Card -->
       <div class="bento-card" id="waterCard">
@@ -933,7 +1036,7 @@
       </div>
     </section>
 
-    <!-- My Tasks -->
+    <!-- My Tasks Section -->
     <section>
       <div class="section-header">
         <h2 class="section-title">My tasks</h2>
@@ -952,9 +1055,7 @@
   <div class="modal-backdrop" id="taskModal">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <div class="sheet-title">
-        <span id="taskModalHeading">New Task</span>
-      </div>
+      <div class="sheet-title" id="taskModalHeading">New Task</div>
       <div class="form-group">
         <label class="form-label" for="taskTitleInput">Task Name</label>
         <input class="form-input" id="taskTitleInput" type="text" placeholder="e.g., Morning walk, Gym session" />
@@ -1017,34 +1118,89 @@
     </div>
   </div>
 
-  <!-- Full Month Calendar Modal -->
-  <div class="modal-backdrop" id="calendarModal">
-    <div class="sheet">
-      <div class="sheet-handle"></div>
-      <div class="cal-nav">
-        <button class="cal-nav-btn" id="prevMonthBtn">‹</button>
-        <div class="cal-month-label" id="calMonthLabel">December 2026</div>
-        <button class="cal-nav-btn" id="nextMonthBtn">›</button>
-      </div>
-      <div class="cal-weekdays">
-        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
-      </div>
-      <div class="cal-days" id="calDaysGrid"></div>
-      <div class="btn-row">
-        <button class="btn-secondary" id="calTodayBtn">Today</button>
-        <button class="btn-primary" id="closeCalModalBtn">Done</button>
-      </div>
-    </div>
-  </div>
-
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'bento_calendar_planner_v1';
+    const STORAGE_KEY = 'bento_calendar_planner_v2';
     const EMOJIS = ['🌤️', '👟', '💧', '💪', '☕', '📚', '💼', '🥗', '🧘', '🛵', '🎯', '😴'];
-    const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
     const DAY_LETTER = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    // Comprehensive Indian & Telugu Festivals (2026 & 2027)
+    const FESTIVALS = {
+      // 2026
+      '2026-01-01': { name: "New Year's Day", icon: '🎉' },
+      '2026-01-13': { name: 'Bhogi', icon: '🔥' },
+      '2026-01-14': { name: 'Makara Sankranti', icon: '🪁' },
+      '2026-01-15': { name: 'Kanuma', icon: '🐄' },
+      '2026-01-23': { name: 'Vasant Panchami', icon: '🌼' },
+      '2026-01-26': { name: 'Republic Day', icon: '🇮🇳' },
+      '2026-02-15': { name: 'Maha Shivaratri', icon: '🔱' },
+      '2026-03-04': { name: 'Holi', icon: '🎨' },
+      '2026-03-19': { name: 'Ugadi (Telugu New Year)', icon: '🥭' },
+      '2026-03-21': { name: 'Eid-ul-Fitr (Ramzan)', icon: '🌙' },
+      '2026-03-27': { name: 'Sri Rama Navami', icon: '🏹' },
+      '2026-04-02': { name: 'Hanuman Jayanti', icon: '🙏' },
+      '2026-04-03': { name: 'Good Friday', icon: '✝️' },
+      '2026-04-14': { name: 'Dr. B.R. Ambedkar Jayanti', icon: '📘' },
+      '2026-04-19': { name: 'Akshaya Tritiya', icon: '✨' },
+      '2026-05-01': { name: 'Buddha Purnima', icon: '🪷' },
+      '2026-05-27': { name: 'Bakrid (Eid-ul-Adha)', icon: '🌙' },
+      '2026-07-29': { name: 'Guru Purnima', icon: '🙏' },
+      '2026-08-15': { name: 'Independence Day', icon: '🇮🇳' },
+      '2026-08-21': { name: 'Varalakshmi Vratam', icon: '🪷' },
+      '2026-08-26': { name: 'Onam', icon: '🌸' },
+      '2026-08-28': { name: 'Raksha Bandhan', icon: '🎀' },
+      '2026-09-04': { name: 'Sri Krishna Janmashtami', icon: '🦚' },
+      '2026-09-14': { name: 'Vinayaka Chavithi', icon: '🐘' },
+      '2026-10-02': { name: 'Gandhi Jayanti', icon: '🇮🇳' },
+      '2026-10-11': { name: 'Navaratri / Bathukamma Starts', icon: '🌺' },
+      '2026-10-19': { name: 'Durga Ashtami', icon: '🔱' },
+      '2026-10-20': { name: 'Vijayadashami (Dussehra)', icon: '🏹' },
+      '2026-10-29': { name: 'Atla Tadde', icon: '🌙' },
+      '2026-11-08': { name: 'Deepavali (Diwali)', icon: '🪔' },
+      '2026-11-14': { name: 'Nagula Chavithi', icon: '🙏' },
+      '2026-11-24': { name: 'Karthika Pournami', icon: '🪔' },
+      '2026-12-20': { name: 'Vaikunta Ekadashi', icon: '🙏' },
+      '2026-12-25': { name: 'Christmas', icon: '🎄' },
+
+      // 2027
+      '2027-01-01': { name: "New Year's Day", icon: '🎉' },
+      '2027-01-14': { name: 'Bhogi', icon: '🔥' },
+      '2027-01-15': { name: 'Makara Sankranti', icon: '🪁' },
+      '2027-01-16': { name: 'Kanuma', icon: '🐄' },
+      '2027-01-26': { name: 'Republic Day', icon: '🇮🇳' },
+      '2027-02-11': { name: 'Vasant Panchami', icon: '🌼' },
+      '2027-03-06': { name: 'Maha Shivaratri', icon: '🔱' },
+      '2027-03-10': { name: 'Eid-ul-Fitr (Ramzan)', icon: '🌙' },
+      '2027-03-22': { name: 'Holi', icon: '🎨' },
+      '2027-03-26': { name: 'Good Friday', icon: '✝️' },
+      '2027-04-07': { name: 'Ugadi (Telugu New Year)', icon: '🥭' },
+      '2027-04-14': { name: 'Dr. B.R. Ambedkar Jayanti', icon: '📘' },
+      '2027-04-15': { name: 'Sri Rama Navami', icon: '🏹' },
+      '2027-04-20': { name: 'Hanuman Jayanti', icon: '🙏' },
+      '2027-05-09': { name: 'Akshaya Tritiya', icon: '✨' },
+      '2027-05-17': { name: 'Bakrid (Eid-ul-Adha)', icon: '🌙' },
+      '2027-05-20': { name: 'Buddha Purnima', icon: '🪷' },
+      '2027-07-18': { name: 'Guru Purnima', icon: '🙏' },
+      '2027-08-13': { name: 'Varalakshmi Vratam', icon: '🪷' },
+      '2027-08-15': { name: 'Independence Day', icon: '🇮🇳' },
+      '2027-08-17': { name: 'Raksha Bandhan', icon: '🎀' },
+      '2027-08-25': { name: 'Sri Krishna Janmashtami', icon: '🦚' },
+      '2027-09-04': { name: 'Vinayaka Chavithi', icon: '🐘' },
+      '2027-09-12': { name: 'Onam', icon: '🌸' },
+      '2027-10-01': { name: 'Navaratri / Bathukamma Starts', icon: '🌺' },
+      '2027-10-02': { name: 'Gandhi Jayanti', icon: '🇮🇳' },
+      '2027-10-08': { name: 'Durga Ashtami', icon: '🔱' },
+      '2027-10-09': { name: 'Vijayadashami (Dussehra)', icon: '🏹' },
+      '2027-10-18': { name: 'Atla Tadde', icon: '🌙' },
+      '2027-10-28': { name: 'Naraka Chaturdashi', icon: '🪔' },
+      '2027-10-29': { name: 'Deepavali (Diwali)', icon: '🪔' },
+      '2027-11-02': { name: 'Nagula Chavithi', icon: '🙏' },
+      '2027-11-14': { name: 'Karthika Pournami', icon: '🪔' },
+      '2027-12-25': { name: 'Christmas', icon: '🎄' }
+    };
 
     function toDateKey(d) {
       const y = d.getFullYear();
@@ -1072,26 +1228,25 @@
 
     let state = loadState();
     let selectedDateKey = todayKey;
-    let calViewYear = today.getFullYear();
-    let calViewMonth = today.getMonth();
+    let viewYear = today.getFullYear();
+    let viewMonth = today.getMonth();
     let hideDone = false;
     let editingTaskId = null;
     let selectedEmoji = EMOJIS[0];
 
     function loadState() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('bento_calendar_planner_v1');
         if (saved) return JSON.parse(saved);
       } catch (e) {}
 
-      // Default starter data matching the UI reference
       return {
         waterGoal: 2.5,
         streak: 7,
         days: {
           [todayKey]: {
             water: 0.6,
-            sleepMins: 452, // 7h 32m
+            sleepMins: 452,
             tasks: [
               { id: 't1', title: 'Drink water', time: '06:35', icon: '🌤️', done: true },
               { id: 't2', title: 'Morning walk', time: '06:45', icon: '👟', done: false },
@@ -1131,7 +1286,7 @@
 
     function getMondayOfWeek(dateObj) {
       const d = new Date(dateObj);
-      const day = d.getDay(); // 0=Sun..6=Sat
+      const day = d.getDay();
       const diff = (day === 0 ? -6 : 1 - day);
       d.setDate(d.getDate() + diff);
       return d;
@@ -1139,7 +1294,9 @@
 
     function renderHeader() {
       const titleEl = document.getElementById('headerTitle');
+      const subEl = document.getElementById('headerSub');
       const selDate = parseDateKey(selectedDateKey);
+
       if (selectedDateKey === todayKey) {
         titleEl.textContent = 'Today';
       } else {
@@ -1148,34 +1305,97 @@
         else if (diffDays === -1) titleEl.textContent = 'Yesterday';
         else titleEl.textContent = `${MONTHS[selDate.getMonth()].slice(0, 3)} ${selDate.getDate()}`;
       }
+
+      subEl.textContent = `${WEEKDAYS_LONG[selDate.getDay()]}, ${selDate.getDate()} ${MONTHS[selDate.getMonth()]} ${selDate.getFullYear()}`;
       document.getElementById('streakCount').textContent = state.streak || 1;
     }
 
-    function renderWeekStrip() {
-      const strip = document.getElementById('weekStrip');
-      strip.innerHTML = '';
-      const selDate = parseDateKey(selectedDateKey);
-      const monday = getMondayOfWeek(selDate);
+    function renderFullCalendar() {
+      document.getElementById('calMonthTitle').textContent = `${MONTHS[viewMonth]} ${viewYear}`;
+      const grid = document.getElementById('calGrid');
+      grid.innerHTML = '';
 
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(monday);
-        d.setDate(monday.getDate() + i);
-        const key = toDateKey(d);
-        const dayData = state.days[key];
-        const hasTasks = dayData && dayData.tasks && dayData.tasks.length > 0;
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startOffset = firstDay.getDay();
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(viewYear, viewMonth, 0).getDate();
 
-        const cell = document.createElement('div');
-        cell.className = 'day-cell' + (key === selectedDateKey ? ' selected' : '') + (hasTasks ? ' has-tasks' : '');
-        cell.innerHTML = `
-          <span class="day-name">${DAY_SHORT[i]}</span>
-          <span class="day-num">${d.getDate()}</span>
-          <span class="day-dot"></span>
-        `;
-        cell.addEventListener('click', () => {
+      // Previous month trailing days
+      for (let i = startOffset - 1; i >= 0; i--) {
+        const btn = document.createElement('button');
+        btn.className = 'cal-cell other-month';
+        btn.textContent = prevMonthDays - i;
+        btn.addEventListener('click', () => {
+          const prevDate = new Date(viewYear, viewMonth - 1, prevMonthDays - i);
+          viewYear = prevDate.getFullYear();
+          viewMonth = prevDate.getMonth();
+          selectedDateKey = toDateKey(prevDate);
+          renderAll();
+        });
+        grid.appendChild(btn);
+      }
+
+      // Current month days
+      const monthFestivals = [];
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(viewYear, viewMonth, d);
+        const key = toDateKey(dateObj);
+        const fest = FESTIVALS[key];
+        const hasTasks = state.days[key]?.tasks?.length > 0;
+
+        if (fest) {
+          monthFestivals.push({ day: d, key, ...fest });
+        }
+
+        const btn = document.createElement('button');
+        btn.className = 'cal-cell'
+          + (dateObj.getDay() === 0 ? ' is-sunday' : '')
+          + (key === todayKey ? ' is-today' : '')
+          + (key === selectedDateKey ? ' is-selected' : '');
+
+        let dotsHtml = '';
+        if (fest || hasTasks) {
+          dotsHtml = `<div class="cell-dots">${fest ? '<span class="dot-fest"></span>' : ''}${hasTasks ? '<span class="dot-task"></span>' : ''}</div>`;
+        }
+
+        btn.innerHTML = `<span>${d}</span>${dotsHtml}`;
+        btn.addEventListener('click', () => {
           selectedDateKey = key;
           renderAll();
         });
-        strip.appendChild(cell);
+        grid.appendChild(btn);
+      }
+
+      // Render current month festivals strip
+      const festBox = document.getElementById('monthFestBox');
+      const festList = document.getElementById('monthFestList');
+      if (monthFestivals.length === 0) {
+        festBox.style.display = 'none';
+      } else {
+        festBox.style.display = 'block';
+        festList.innerHTML = '';
+        monthFestivals.forEach(f => {
+          const chip = document.createElement('button');
+          chip.className = 'fest-chip' + (f.key === selectedDateKey ? ' active' : '');
+          chip.innerHTML = `<span>${f.icon}</span><span class="fest-chip-date">${f.day}</span><span>${f.name}</span>`;
+          chip.addEventListener('click', () => {
+            selectedDateKey = f.key;
+            renderAll();
+          });
+          festList.appendChild(chip);
+        });
+      }
+    }
+
+    function renderFestivalBanner() {
+      const banner = document.getElementById('festivalBanner');
+      const fest = FESTIVALS[selectedDateKey];
+      if (fest) {
+        document.getElementById('festBannerIcon').textContent = fest.icon;
+        document.getElementById('festBannerName').textContent = fest.name;
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
       }
     }
 
@@ -1185,7 +1405,7 @@
       document.getElementById('waterLitres').textContent = litres.toFixed(1);
       const goal = state.waterGoal || 2.5;
       const pct = Math.min(1, Math.max(0.18, litres / goal));
-      const heightPct = 28 + pct * 48; // keeps wave nicely visible between 28% and 76%
+      const heightPct = 28 + pct * 48;
       document.getElementById('waterWaveWrap').style.height = `${heightPct}%`;
     }
 
@@ -1198,7 +1418,7 @@
       document.getElementById('tasksPct').textContent = `${pct}%`;
       document.getElementById('tasksRatio').textContent = `${done} of ${total}`;
 
-      const arcLength = 216.77; // 270 deg of r=46 circle
+      const arcLength = 216.77;
       const offset = arcLength - (arcLength * pct) / 100;
       document.getElementById('gaugeProgress').style.strokeDashoffset = offset;
     }
@@ -1299,12 +1519,13 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
     }
 
     function renderAll() {
       renderHeader();
-      renderWeekStrip();
+      renderFullCalendar();
+      renderFestivalBanner();
       renderWater();
       renderTasksGauge();
       renderSleep();
@@ -1312,7 +1533,6 @@
       renderTaskList();
     }
 
-    // Emoji picker setup
     function renderEmojiPicker() {
       const wrap = document.getElementById('emojiPicker');
       wrap.innerHTML = '';
@@ -1329,7 +1549,6 @@
       });
     }
 
-    // Task Modal
     function openTaskModal(task = null) {
       editingTaskId = task ? task.id : null;
       document.getElementById('taskModalHeading').textContent = task ? 'Edit Task' : 'New Task';
@@ -1346,45 +1565,31 @@
       document.getElementById(id).classList.remove('open');
     }
 
-    // Calendar Modal
-    function renderMonthCalendar() {
-      document.getElementById('calMonthLabel').textContent = `${MONTHS[calViewMonth]} ${calViewYear}`;
-      const grid = document.getElementById('calDaysGrid');
-      grid.innerHTML = '';
-
-      const firstDay = new Date(calViewYear, calViewMonth, 1);
-      const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0
-      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
-      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
-
-      for (let i = startOffset - 1; i >= 0; i--) {
-        const btn = document.createElement('button');
-        btn.className = 'cal-day-btn other-month';
-        btn.textContent = prevMonthDays - i;
-        btn.disabled = true;
-        grid.appendChild(btn);
-      }
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const dateObj = new Date(calViewYear, calViewMonth, d);
-        const key = toDateKey(dateObj);
-        const hasTasks = state.days[key]?.tasks?.length > 0;
-
-        const btn = document.createElement('button');
-        btn.className = 'cal-day-btn'
-          + (key === todayKey ? ' is-today' : '')
-          + (key === selectedDateKey ? ' is-selected' : '');
-        btn.innerHTML = `<span>${d}</span>${hasTasks ? '<span class="mini-dot"></span>' : ''}`;
-        btn.addEventListener('click', () => {
-          selectedDateKey = key;
-          renderAll();
-          closeModal('calendarModal');
-        });
-        grid.appendChild(btn);
-      }
-    }
-
     // Event Listeners
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      renderFullCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      renderFullCalendar();
+    });
+
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      selectedDateKey = todayKey;
+      viewYear = today.getFullYear();
+      viewMonth = today.getMonth();
+      renderAll();
+      showToast('Showing Today');
+    });
+
+    document.getElementById('streakBtn').addEventListener('click', () => {
+      showToast(`🔥 ${state.streak}-day consistency streak!`);
+    });
+
     document.getElementById('addWaterBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       const day = getDayData(selectedDateKey);
@@ -1486,47 +1691,9 @@
       showToast('Task deleted');
     });
 
-    document.getElementById('openCalendarBtn').addEventListener('click', () => {
-      const d = parseDateKey(selectedDateKey);
-      calViewYear = d.getFullYear();
-      calViewMonth = d.getMonth();
-      renderMonthCalendar();
-      document.getElementById('calendarModal').classList.add('open');
-    });
-
-    document.getElementById('prevMonthBtn').addEventListener('click', () => {
-      calViewMonth--;
-      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
-      renderMonthCalendar();
-    });
-
-    document.getElementById('nextMonthBtn').addEventListener('click', () => {
-      calViewMonth++;
-      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
-      renderMonthCalendar();
-    });
-
-    document.getElementById('calTodayBtn').addEventListener('click', () => {
-      selectedDateKey = todayKey;
-      renderAll();
-      closeModal('calendarModal');
-    });
-
-    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
-      selectedDateKey = todayKey;
-      renderAll();
-      showToast('Showing Today');
-    });
-
-    document.getElementById('streakBtn').addEventListener('click', () => {
-      showToast(`🔥 ${state.streak}-day consistency streak!`);
-    });
-
-    // Close modals
     document.getElementById('closeTaskModalBtn').addEventListener('click', () => closeModal('taskModal'));
     document.getElementById('closeWaterModalBtn').addEventListener('click', () => closeModal('waterModal'));
     document.getElementById('closeSleepModalBtn').addEventListener('click', () => closeModal('sleepModal'));
-    document.getElementById('closeCalModalBtn').addEventListener('click', () => closeModal('calendarModal'));
 
     document.querySelectorAll('.modal-backdrop').forEach(bg => {
       bg.addEventListener('click', (e) => {
