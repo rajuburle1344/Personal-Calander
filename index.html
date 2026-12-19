@@ -3,17 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#FFFFFF" />
+  <!-- Enables automatic system light/dark mode in mobile browsers & Android WebView -->
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" content="#FFFFFF" id="themeColorMeta" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <title>Daily Calendar & Planner</title>
   <style>
     /* =========================================
-       DESIGN TOKENS & NATIVE DEVICE FONT
+       DESIGN TOKENS (LIGHT MODE DEFAULT)
        ========================================= */
     :root {
       --bg: #FFFFFF;
+      --page-bg: #F2F2F5;
       --card-bg: #F6F6F8;
+      --surface-elevated: #FFFFFF;
       --text-primary: #17171A;
       --text-secondary: #8A8A93;
       --text-muted: #B8B8C2;
@@ -24,11 +28,63 @@
       --fest-border: #FFEDD5;
       --water-blue-1: #5CB6FF;
       --water-blue-2: #8FD0FF;
-      --dark-btn: #1D1D21;
+      --water-btn-bg: #FFFFFF;
+      --water-btn-fg: #4678B2;
+      --fab-bg: #1D1D21;
+      --fab-fg: #FFFFFF;
+      --modal-bg: #FFFFFF;
       --border-light: #EFEFF2;
+      --divider: #E8E8EE;
+      --gauge-track: #E4E4E8;
+      --gauge-progress: #18181B;
+      --task-icon-bg: #FAFAFC;
+      --check-border: #D5D5DC;
+      --danger-bg: #FEE2E2;
+      --danger-fg: #DC2626;
+      --sheet-handle: #E0E0E6;
+      --sunday-red: #EF4444;
+      --shadow-shell: 0 0 40px rgba(0, 0, 0, 0.04);
       --radius-card: 24px;
       --safe-top: env(safe-area-inset-top, 12px);
       --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    /* =========================================
+       AUTOMATIC SYSTEM DARK MODE OVERRIDES
+       ========================================= */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0E0E11;
+        --page-bg: #050507;
+        --card-bg: #1A1A20;
+        --surface-elevated: #24242C;
+        --text-primary: #F4F4F7;
+        --text-secondary: #9898A6;
+        --text-muted: #5A5A68;
+        --purple-soft: #2A2344;
+        --purple-accent: #9F85F7;
+        --fest-orange: #FB923C;
+        --fest-bg: #261A12;
+        --fest-border: #4A2B16;
+        --water-blue-1: #3B9EFF;
+        --water-blue-2: #68B8FF;
+        --water-btn-bg: #18181D;
+        --water-btn-fg: #7CC2FF;
+        --fab-bg: #F4F4F7;
+        --fab-fg: #111114;
+        --modal-bg: #18181D;
+        --border-light: #2C2C35;
+        --divider: #2A2A34;
+        --gauge-track: #2E2E38;
+        --gauge-progress: #F4F4F7;
+        --task-icon-bg: #24242C;
+        --check-border: #444452;
+        --danger-bg: #3B181A;
+        --danger-fg: #F87171;
+        --sheet-handle: #3A3A46;
+        --sunday-red: #F87171;
+        --shadow-shell: 0 0 40px rgba(0, 0, 0, 0.45);
+      }
     }
 
     * {
@@ -36,15 +92,17 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      /* Default Device System Font */
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
     }
 
     html, body {
-      background-color: #F2F2F5;
+      background-color: var(--page-bg);
       color: var(--text-primary);
       height: 100%;
       overflow-x: hidden;
       overscroll-behavior-y: none;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
 
     .app-shell {
@@ -54,7 +112,8 @@
       background: var(--bg);
       padding: calc(var(--safe-top) + 14px) 18px calc(var(--safe-bottom) + 96px);
       position: relative;
-      box-shadow: 0 0 40px rgba(0, 0, 0, 0.04);
+      box-shadow: var(--shadow-shell);
+      transition: background-color 0.25s ease;
     }
 
     /* =========================================
@@ -96,9 +155,9 @@
       display: flex;
       align-items: center;
       gap: 5px;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border: 1px solid var(--border-light);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
       padding: 6px 12px;
       border-radius: 999px;
       font-size: 14px;
@@ -131,6 +190,7 @@
       border-radius: var(--radius-card);
       padding: 16px 14px 14px;
       margin-bottom: 16px;
+      transition: background-color 0.25s ease;
     }
 
     .cal-header {
@@ -157,7 +217,7 @@
       height: 32px;
       border-radius: 10px;
       border: none;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       color: var(--text-primary);
       font-size: 18px;
       font-weight: 700;
@@ -165,7 +225,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
     }
 
     .cal-nav-btn:active {
@@ -187,7 +247,7 @@
     }
 
     .cal-weekdays span.sun {
-      color: #EF4444;
+      color: var(--sunday-red);
     }
 
     .cal-grid {
@@ -223,11 +283,11 @@
     }
 
     .cal-cell.is-sunday:not(.is-selected):not(.other-month) {
-      color: #EF4444;
+      color: var(--sunday-red);
     }
 
     .cal-cell.is-today:not(.is-selected) {
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       box-shadow: inset 0 0 0 1.8px var(--purple-accent);
       font-weight: 800;
     }
@@ -236,7 +296,7 @@
       background: var(--purple-accent);
       color: #FFFFFF;
       font-weight: 800;
-      box-shadow: 0 4px 12px rgba(139, 108, 235, 0.3);
+      box-shadow: 0 4px 12px rgba(139, 108, 235, 0.32);
     }
 
     .cell-dots {
@@ -272,7 +332,7 @@
     .month-fest-box {
       margin-top: 12px;
       padding-top: 10px;
-      border-top: 1px solid #E8E8EE;
+      border-top: 1px solid var(--divider);
     }
 
     .month-fest-title {
@@ -302,7 +362,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      background: #FFFFFF;
+      background: var(--surface-elevated);
       border: 1px solid var(--border-light);
       padding: 6px 10px;
       border-radius: 12px;
@@ -384,7 +444,7 @@
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.15s ease;
+      transition: transform 0.15s ease, background-color 0.25s ease;
     }
 
     .bento-card:active {
@@ -454,15 +514,15 @@
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: #FFFFFF;
+      background: var(--water-btn-bg);
       border: none;
-      box-shadow: 0 6px 16px rgba(32, 118, 204, 0.22);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 22px;
       font-weight: 500;
-      color: #4678B2;
+      color: var(--water-btn-fg);
       cursor: pointer;
       z-index: 3;
     }
@@ -489,17 +549,17 @@
 
     .gauge-track {
       fill: none;
-      stroke: #E4E4E8;
+      stroke: var(--gauge-track);
       stroke-width: 10;
       stroke-linecap: round;
     }
 
     .gauge-progress {
       fill: none;
-      stroke: #18181B;
+      stroke: var(--gauge-progress);
       stroke-width: 10;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.25s ease;
     }
 
     .gauge-center {
@@ -567,7 +627,7 @@
     }
 
     .sleep-bar.active-day {
-      box-shadow: 0 0 0 2px rgba(246, 154, 123, 0.4);
+      box-shadow: 0 0 0 2px rgba(246, 154, 123, 0.45);
     }
 
     .sleep-day-lbl {
@@ -602,7 +662,7 @@
       justify-content: center;
       font-size: 52px;
       line-height: 1;
-      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.14));
       padding-bottom: 2px;
     }
 
@@ -652,7 +712,7 @@
       width: 42px;
       height: 42px;
       border-radius: 14px;
-      background: #FAFAFC;
+      background: var(--task-icon-bg);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -692,7 +752,7 @@
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      border: 1.8px solid #D5D5DC;
+      border: 1.8px solid var(--check-border);
       background: transparent;
       display: flex;
       align-items: center;
@@ -747,15 +807,16 @@
       width: 58px;
       height: 58px;
       border-radius: 50%;
-      background: var(--dark-btn);
-      color: #FFFFFF;
+      background: var(--fab-bg);
+      color: var(--fab-fg);
       border: none;
-      box-shadow: 0 10px 24px rgba(23, 23, 26, 0.28);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 28px;
       cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.25s ease, color 0.25s ease;
     }
 
     .fab-btn:active {
@@ -768,7 +829,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 15, 20, 0.42);
+      background: rgba(0, 0, 0, 0.52);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       display: none;
@@ -784,7 +845,8 @@
     .sheet {
       width: 100%;
       max-width: 440px;
-      background: #FFFFFF;
+      background: var(--modal-bg);
+      color: var(--text-primary);
       border-radius: 28px 28px 0 0;
       padding: 14px 22px calc(var(--safe-bottom) + 22px);
       animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -800,7 +862,7 @@
     .sheet-handle {
       width: 40px;
       height: 4px;
-      background: #E0E0E6;
+      background: var(--sheet-handle);
       border-radius: 99px;
       margin: 0 auto 16px;
     }
@@ -839,7 +901,7 @@
 
     .form-input:focus {
       border-color: var(--purple-accent);
-      background: #FFFFFF;
+      background: var(--surface-elevated);
     }
 
     .emoji-picker {
@@ -877,8 +939,8 @@
       padding: 14px;
       border-radius: 16px;
       border: none;
-      background: var(--dark-btn);
-      color: #FFFFFF;
+      background: var(--fab-bg);
+      color: var(--fab-fg);
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
@@ -899,8 +961,8 @@
       padding: 14px 18px;
       border-radius: 16px;
       border: none;
-      background: #FEE2E2;
-      color: #DC2626;
+      background: var(--danger-bg);
+      color: var(--danger-fg);
       font-size: 15px;
       font-weight: 700;
       cursor: pointer;
@@ -911,15 +973,15 @@
       top: calc(var(--safe-top) + 14px);
       left: 50%;
       transform: translateX(-50%) translateY(-80px);
-      background: var(--dark-btn);
-      color: #FFFFFF;
+      background: var(--fab-bg);
+      color: var(--fab-fg);
       padding: 10px 18px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 600;
       z-index: 100;
       transition: transform 0.25s ease;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
       pointer-events: none;
     }
 
@@ -978,7 +1040,7 @@
       </div>
     </section>
 
-    <!-- Bento Grid (2x2) -->
+    <!-- 2x2 Bento Grid -->
     <section class="bento-grid">
       <!-- Water Card -->
       <div class="bento-card" id="waterCard">
@@ -989,8 +1051,8 @@
         <div class="water-value"><span id="waterLitres">0.6</span><span class="water-unit">L</span></div>
         <div class="water-wave-wrap" id="waterWaveWrap">
           <svg class="water-wave-svg" viewBox="0 0 200 100" preserveAspectRatio="none">
-            <path d="M0,26 C35,10 65,42 100,24 C135,6 165,36 200,20 L200,100 L0,100 Z" fill="#8FD0FF" opacity="0.65"/>
-            <path d="M0,34 C40,50 70,16 110,32 C150,48 175,20 200,32 L200,100 L0,100 Z" fill="#5CB6FF"/>
+            <path d="M0,26 C35,10 65,42 100,24 C135,6 165,36 200,20 L200,100 L0,100 Z" fill="var(--water-blue-2)" opacity="0.65"/>
+            <path d="M0,34 C40,50 70,16 110,32 C150,48 175,20 200,32 L200,100 L0,100 Z" fill="var(--water-blue-1)"/>
           </svg>
         </div>
         <button class="water-add-btn" id="addWaterBtn" aria-label="Add 0.2L water">+</button>
@@ -1121,13 +1183,34 @@
   <div class="toast" id="toast"></div>
 
   <script>
+    // =========================================
+    // REAL-TIME SYSTEM DARK MODE THEME-COLOR SYNC
+    // =========================================
+    const darkModeQuery = window.matchMedia('(prefers-color-scheme: dark)');
+
+    function syncThemeColor(isDark) {
+      const meta = document.getElementById('themeColorMeta');
+      if (meta) {
+        meta.setAttribute('content', isDark ? '#0E0E11' : '#FFFFFF');
+      }
+    }
+
+    syncThemeColor(darkModeQuery.matches);
+    if (typeof darkModeQuery.addEventListener === 'function') {
+      darkModeQuery.addEventListener('change', (e) => syncThemeColor(e.matches));
+    } else if (typeof darkModeQuery.addListener === 'function') {
+      darkModeQuery.addListener((e) => syncThemeColor(e.matches));
+    }
+
+    // =========================================
+    // CONSTANTS & FESTIVALS (2026 & 2027)
+    // =========================================
     const STORAGE_KEY = 'bento_calendar_planner_v2';
     const EMOJIS = ['🌤️', '👟', '💧', '💪', '☕', '📚', '💼', '🥗', '🧘', '🛵', '🎯', '😴'];
     const DAY_LETTER = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
     const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     const WEEKDAYS_LONG = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-    // Comprehensive Indian & Telugu Festivals (2026 & 2027)
     const FESTIVALS = {
       // 2026
       '2026-01-01': { name: "New Year's Day", icon: '🎉' },
@@ -1202,6 +1285,9 @@
       '2027-12-25': { name: 'Christmas', icon: '🎄' }
     };
 
+    // =========================================
+    // DATE & FORMAT HELPERS
+    // =========================================
     function toDateKey(d) {
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1223,6 +1309,21 @@
       return `${h}:${mStr} ${ampm}`;
     }
 
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function getMondayOfWeek(dateObj) {
+      const d = new Date(dateObj);
+      const day = d.getDay();
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    // =========================================
+    // STATE MANAGEMENT (OFFLINE LOCALSTORAGE)
+    // =========================================
     const today = new Date();
     const todayKey = toDateKey(today);
 
@@ -1284,14 +1385,9 @@
       el._t = setTimeout(() => el.classList.remove('show'), 2000);
     }
 
-    function getMondayOfWeek(dateObj) {
-      const d = new Date(dateObj);
-      const day = d.getDay();
-      const diff = (day === 0 ? -6 : 1 - day);
-      d.setDate(d.getDate() + diff);
-      return d;
-    }
-
+    // =========================================
+    // RENDER FUNCTIONS
+    // =========================================
     function renderHeader() {
       const titleEl = document.getElementById('headerTitle');
       const subEl = document.getElementById('headerSub');
@@ -1366,7 +1462,7 @@
         grid.appendChild(btn);
       }
 
-      // Render current month festivals strip
+      // Scrollable month festivals strip
       const festBox = document.getElementById('monthFestBox');
       const festList = document.getElementById('monthFestList');
       if (monthFestivals.length === 0) {
@@ -1518,10 +1614,6 @@
       });
     }
 
-    function escapeHtml(str) {
-      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
-    }
-
     function renderAll() {
       renderHeader();
       renderFullCalendar();
@@ -1533,6 +1625,9 @@
       renderTaskList();
     }
 
+    // =========================================
+    // MODALS & INTERACTIONS
+    // =========================================
     function renderEmojiPicker() {
       const wrap = document.getElementById('emojiPicker');
       wrap.innerHTML = '';
