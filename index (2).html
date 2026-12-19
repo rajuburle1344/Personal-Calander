@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Daily Calendar & Planner</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #FFFFFF;
+      --card-bg: #F6F6F8;
+      --text-primary: #17171A;
+      --text-secondary: #8A8A93;
+      --text-muted: #B0B0B8;
+      --purple-soft: #EBE6FE;
+      --purple-accent: #8B6CEB;
+      --water-blue-1: #5CB6FF;
+      --water-blue-2: #8FD0FF;
+      --dark-btn: #1D1D21;
+      --border-light: #EFEFF2;
+      --radius-card: 24px;
+      --safe-top: env(safe-area-inset-top, 12px);
+      --safe-bottom: env(safe-area-inset-bottom, 16px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    html, body {
+      background-color: #F2F2F5;
+      color: var(--text-primary);
+      height: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    .app-shell {
+      max-width: 440px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      padding: calc(var(--safe-top) + 14px) 20px calc(var(--safe-bottom) + 96px);
+      position: relative;
+      box-shadow: 0 0 40px rgba(0,0,0,0.04);
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .header-title-btn {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 4px 0;
+      color: var(--text-primary);
+    }
+
+    .header-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+    }
+
+    .header-chevron {
+      width: 18px;
+      height: 18px;
+      color: var(--text-secondary);
+      transition: transform 0.2s;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-primary);
+      position: relative;
+    }
+
+    .icon-btn:active {
+      background: var(--card-bg);
+    }
+
+    /* Weekly Calendar Strip */
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px;
+      margin-bottom: 20px;
+    }
+
+    .day-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px 4px 10px;
+      border-radius: 22px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      position: relative;
+      user-select: none;
+    }
+
+    .day-cell:active {
+      transform: scale(0.95);
+    }
+
+    .day-cell.selected {
+      background: var(--purple-soft);
+    }
+
+    .day-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .day-cell.selected .day-name {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .day-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #FAFAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .day-cell.selected .day-num {
+      background: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(139, 108, 235, 0.15);
+    }
+
+    .day-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      margin-top: 5px;
+      background: transparent;
+    }
+
+    .day-cell.selected .day-dot {
+      background: var(--purple-accent);
+    }
+
+    .day-cell.has-tasks:not(.selected) .day-dot {
+      background: #D1D1D8;
+    }
+
+    /* Bento Grid */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .bento-card {
+      background: var(--card-bg);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      height: 176px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .bento-card:active {
+      transform: scale(0.98);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 2;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .card-arrow {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1;
+    }
+
+    /* Water Card */
+    .water-value {
+      margin-top: 8px;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      z-index: 2;
+      line-height: 1.1;
+    }
+
+    .water-unit {
+      font-size: 17px;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    .water-wave-wrap {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 46%;
+      transition: height 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .water-wave-svg {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .water-add-btn {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: none;
+      box-shadow: 0 6px 16px rgba(32, 118, 204, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 500;
+      color: #4678B2;
+      cursor: pointer;
+      z-index: 3;
+      transition: transform 0.15s ease;
+    }
+
+    .water-add-btn:active {
+      transform: translateX(-50%) scale(0.9);
+    }
+
+    /* Tasks Gauge Card */
+    .gauge-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .gauge-svg {
+      width: 118px;
+      height: 118px;
+      transform: rotate(135deg);
+    }
+
+    .gauge-track {
+      fill: none;
+      stroke: #E4E4E8;
+      stroke-width: 10;
+      stroke-linecap: round;
+    }
+
+    .gauge-progress {
+      fill: none;
+      stroke: #18181B;
+      stroke-width: 10;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .gauge-center {
+      position: absolute;
+      text-align: center;
+      top: 52%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .gauge-pct {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .gauge-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Sleep Card */
+    .sleep-value {
+      margin-top: 8px;
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.1;
+    }
+
+    .sleep-unit {
+      font-size: 15px;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .sleep-bars {
+      margin-top: auto;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      align-items: end;
+      height: 74px;
+      padding-top: 6px;
+    }
+
+    .sleep-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 5px;
+    }
+
+    .sleep-bar {
+      width: 100%;
+      max-width: 12px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #F69A7B 0%, #F8B685 52%, #FBD68D 100%);
+      transition: height 0.35s ease;
+      min-height: 10px;
+    }
+
+    .sleep-bar.active-day {
+      box-shadow: 0 0 0 2px rgba(246, 154, 123, 0.35);
+    }
+
+    .sleep-day-lbl {
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    /* Up Next Card */
+    .upnext-title {
+      margin-top: 8px;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+      line-height: 1.25;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .upnext-time {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .upnext-art {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 56px;
+      line-height: 1;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.1));
+      padding-bottom: 2px;
+    }
+
+    /* My Tasks Section */
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .toggle-done-btn {
+      background: none;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .task-list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 4px;
+      border-bottom: 1px solid var(--border-light);
+      transition: opacity 0.2s ease;
+    }
+
+    .task-item:last-child {
+      border-bottom: none;
+    }
+
+    .task-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #FAFAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+
+    .task-info {
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+
+    .task-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .task-item.done .task-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .task-time {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .task-check {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.8px solid #D5D5DC;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done .task-check {
+      background: var(--purple-accent);
+      border-color: var(--purple-accent);
+    }
+
+    .task-check svg {
+      width: 14px;
+      height: 14px;
+      stroke: #FFFFFF;
+      stroke-width: 2.8;
+      fill: none;
+      opacity: 0;
+      transform: scale(0.6);
+      transition: all 0.2s ease;
+    }
+
+    .task-item.done .task-check svg {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      background: var(--card-bg);
+      border-radius: 18px;
+    }
+
+    /* Floating Action Button */
+    .fab-wrap {
+      position: fixed;
+      bottom: calc(var(--safe-bottom) + 18px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+    }
+
+    .fab-btn {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      border: none;
+      box-shadow: 0 10px 24px rgba(23, 23, 26, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 400;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .fab-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 15, 20, 0.42);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-radius: 28px 28px 0 0;
+      padding: 14px 22px calc(var(--safe-bottom) + 22px);
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .sheet-handle {
+      width: 40px;
+      height: 4px;
+      background: #E0E0E6;
+      border-radius: 99px;
+      margin: 0 auto 16px;
+    }
+
+    .sheet-title {
+      font-size: 19px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-light);
+      background: var(--card-bg);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--purple-accent);
+      background: #FFFFFF;
+    }
+
+    .emoji-picker {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .emoji-opt {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid transparent;
+      background: var(--card-bg);
+      font-size: 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emoji-opt.selected {
+      border-color: var(--purple-accent);
+      background: var(--purple-soft);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: none;
+      background: var(--card-bg);
+      color: var(--text-primary);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      padding: 14px 18px;
+      border-radius: 16px;
+      border: none;
+      background: #FEE2E2;
+      color: #DC2626;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Full Month Calendar Modal */
+    .cal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cal-month-label {
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .cal-nav-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: none;
+      background: var(--card-bg);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cal-weekdays, .cal-days {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+    }
+
+    .cal-weekdays span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      padding-bottom: 6px;
+    }
+
+    .cal-day-btn {
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cal-day-btn.other-month {
+      color: var(--text-muted);
+    }
+
+    .cal-day-btn.is-today {
+      border: 1.5px solid var(--purple-accent);
+    }
+
+    .cal-day-btn.is-selected {
+      background: var(--purple-accent);
+      color: #FFFFFF;
+    }
+
+    .cal-day-btn .mini-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--purple-accent);
+      position: absolute;
+      bottom: 4px;
+    }
+
+    .cal-day-btn.is-selected .mini-dot {
+      background: #FFFFFF;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(var(--safe-top) + 14px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-80px);
+      background: var(--dark-btn);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 100;
+      transition: transform 0.25s ease;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.18);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="header">
+      <button class="header-title-btn" id="openCalendarBtn" aria-label="Open monthly calendar">
+        <span class="header-title" id="headerTitle">Today</span>
+        <svg class="header-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"></polyline>
+        </svg>
+      </button>
+
+      <div class="header-actions">
+        <button class="streak-pill" id="streakBtn" title="Daily streak">
+          <span>🔥</span>
+          <span id="streakCount">7</span>
+        </button>
+        <button class="icon-btn" id="jumpTodayBtn" title="Jump to Today" aria-label="Notifications and Today">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Weekly Strip -->
+    <section class="week-strip" id="weekStrip"></section>
+
+    <!-- Bento Grid -->
+    <section class="bento-grid">
+      <!-- Water Card -->
+      <div class="bento-card" id="waterCard">
+        <div class="card-header">
+          <span class="card-title">Water</span>
+          <span class="card-arrow">↗</span>
+        </div>
+        <div class="water-value"><span id="waterLitres">0.6</span><span class="water-unit">L</span></div>
+        <div class="water-wave-wrap" id="waterWaveWrap">
+          <svg class="water-wave-svg" viewBox="0 0 200 100" preserveAspectRatio="none">
+            <path d="M0,26 C35,10 65,42 100,24 C135,6 165,36 200,20 L200,100 L0,100 Z" fill="#8FD0FF" opacity="0.65"/>
+            <path d="M0,34 C40,50 70,16 110,32 C150,48 175,20 200,32 L200,100 L0,100 Z" fill="#5CB6FF"/>
+          </svg>
+        </div>
+        <button class="water-add-btn" id="addWaterBtn" aria-label="Add 0.2L water">+</button>
+      </div>
+
+      <!-- Tasks Progress Card -->
+      <div class="bento-card" id="tasksCard">
+        <div class="card-header">
+          <span class="card-title">Tasks</span>
+          <span class="card-arrow">↗</span>
+        </div>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 120 120">
+            <circle class="gauge-track" cx="60" cy="60" r="46" stroke-dasharray="216.77 289.03" />
+            <circle class="gauge-progress" id="gaugeProgress" cx="60" cy="60" r="46" stroke-dasharray="216.77 289.03" stroke-dashoffset="173.4" />
+          </svg>
+          <div class="gauge-center">
+            <div class="gauge-pct" id="tasksPct">20%</div>
+            <div class="gauge-sub" id="tasksRatio">1 of 5</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep Card -->
+      <div class="bento-card" id="sleepCard">
+        <div class="card-header">
+          <span class="card-title">Sleep</span>
+          <span class="card-arrow">↗</span>
+        </div>
+        <div class="sleep-value" id="sleepValue">7<span class="sleep-unit">h</span>32<span class="sleep-unit">m</span></div>
+        <div class="sleep-bars" id="sleepBars"></div>
+      </div>
+
+      <!-- Up Next Card -->
+      <div class="bento-card" id="upNextCard">
+        <div class="card-header">
+          <span class="card-title">Up next</span>
+          <span class="card-arrow">↗</span>
+        </div>
+        <div class="upnext-title" id="upNextTitle">Morning walk</div>
+        <div class="upnext-time" id="upNextTime">6:45 AM</div>
+        <div class="upnext-art" id="upNextIcon">👟</div>
+      </div>
+    </section>
+
+    <!-- My Tasks -->
+    <section>
+      <div class="section-header">
+        <h2 class="section-title">My tasks</h2>
+        <button class="toggle-done-btn" id="toggleDoneBtn">Hide done</button>
+      </div>
+      <div class="task-list" id="taskList"></div>
+    </section>
+  </div>
+
+  <!-- Floating Add Button -->
+  <div class="fab-wrap">
+    <button class="fab-btn" id="openAddTaskBtn" aria-label="Add new task">+</button>
+  </div>
+
+  <!-- Add / Edit Task Modal -->
+  <div class="modal-backdrop" id="taskModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">
+        <span id="taskModalHeading">New Task</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskTitleInput">Task Name</label>
+        <input class="form-input" id="taskTitleInput" type="text" placeholder="e.g., Morning walk, Gym session" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="taskTimeInput">Time</label>
+        <input class="form-input" id="taskTimeInput" type="time" value="07:00" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Icon</label>
+        <div class="emoji-picker" id="emojiPicker"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-danger" id="deleteTaskBtn" style="display:none;">Delete</button>
+        <button class="btn-secondary" id="closeTaskModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveTaskBtn">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Water Modal -->
+  <div class="modal-backdrop" id="waterModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Water Tracker</div>
+      <div class="form-group">
+        <label class="form-label" for="waterInput">Today's Intake (Litres)</label>
+        <input class="form-input" id="waterInput" type="number" step="0.1" min="0" max="10" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="waterGoalInput">Daily Goal (Litres)</label>
+        <input class="form-input" id="waterGoalInput" type="number" step="0.5" min="1" max="10" />
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="closeWaterModalBtn">Close</button>
+        <button class="btn-primary" id="saveWaterBtn">Update</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sleep Modal -->
+  <div class="modal-backdrop" id="sleepModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">Log Sleep</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+        <div class="form-group">
+          <label class="form-label" for="sleepHoursInput">Hours</label>
+          <input class="form-input" id="sleepHoursInput" type="number" min="0" max="16" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sleepMinsInput">Minutes</label>
+          <input class="form-input" id="sleepMinsInput" type="number" min="0" max="59" />
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="closeSleepModalBtn">Cancel</button>
+        <button class="btn-primary" id="saveSleepBtn">Save Sleep</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Month Calendar Modal -->
+  <div class="modal-backdrop" id="calendarModal">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <div class="cal-nav">
+        <button class="cal-nav-btn" id="prevMonthBtn">‹</button>
+        <div class="cal-month-label" id="calMonthLabel">December 2026</div>
+        <button class="cal-nav-btn" id="nextMonthBtn">›</button>
+      </div>
+      <div class="cal-weekdays">
+        <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+      </div>
+      <div class="cal-days" id="calDaysGrid"></div>
+      <div class="btn-row">
+        <button class="btn-secondary" id="calTodayBtn">Today</button>
+        <button class="btn-primary" id="closeCalModalBtn">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'bento_calendar_planner_v1';
+    const EMOJIS = ['🌤️', '👟', '💧', '💪', '☕', '📚', '💼', '🥗', '🧘', '🛵', '🎯', '😴'];
+    const DAY_SHORT = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    const DAY_LETTER = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    function toDateKey(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+
+    function parseDateKey(key) {
+      const [y, m, d] = key.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatTime12(time24) {
+      if (!time24) return '';
+      const [hStr, mStr] = time24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${h}:${mStr} ${ampm}`;
+    }
+
+    const today = new Date();
+    const todayKey = toDateKey(today);
+
+    let state = loadState();
+    let selectedDateKey = todayKey;
+    let calViewYear = today.getFullYear();
+    let calViewMonth = today.getMonth();
+    let hideDone = false;
+    let editingTaskId = null;
+    let selectedEmoji = EMOJIS[0];
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (e) {}
+
+      // Default starter data matching the UI reference
+      return {
+        waterGoal: 2.5,
+        streak: 7,
+        days: {
+          [todayKey]: {
+            water: 0.6,
+            sleepMins: 452, // 7h 32m
+            tasks: [
+              { id: 't1', title: 'Drink water', time: '06:35', icon: '🌤️', done: true },
+              { id: 't2', title: 'Morning walk', time: '06:45', icon: '👟', done: false },
+              { id: 't3', title: 'Gym workout', time: '07:30', icon: '💪', done: false },
+              { id: 't4', title: 'Site work / Planning', time: '09:30', icon: '💼', done: false },
+              { id: 't5', title: 'Evening review', time: '20:30', icon: '📚', done: false }
+            ]
+          }
+        }
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function getDayData(key) {
+      if (!state.days[key]) {
+        state.days[key] = {
+          water: 0,
+          sleepMins: 450,
+          tasks: []
+        };
+      }
+      return state.days[key];
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2000);
+    }
+
+    function getMondayOfWeek(dateObj) {
+      const d = new Date(dateObj);
+      const day = d.getDay(); // 0=Sun..6=Sat
+      const diff = (day === 0 ? -6 : 1 - day);
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    function renderHeader() {
+      const titleEl = document.getElementById('headerTitle');
+      const selDate = parseDateKey(selectedDateKey);
+      if (selectedDateKey === todayKey) {
+        titleEl.textContent = 'Today';
+      } else {
+        const diffDays = Math.round((selDate - parseDateKey(todayKey)) / 86400000);
+        if (diffDays === 1) titleEl.textContent = 'Tomorrow';
+        else if (diffDays === -1) titleEl.textContent = 'Yesterday';
+        else titleEl.textContent = `${MONTHS[selDate.getMonth()].slice(0, 3)} ${selDate.getDate()}`;
+      }
+      document.getElementById('streakCount').textContent = state.streak || 1;
+    }
+
+    function renderWeekStrip() {
+      const strip = document.getElementById('weekStrip');
+      strip.innerHTML = '';
+      const selDate = parseDateKey(selectedDateKey);
+      const monday = getMondayOfWeek(selDate);
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const key = toDateKey(d);
+        const dayData = state.days[key];
+        const hasTasks = dayData && dayData.tasks && dayData.tasks.length > 0;
+
+        const cell = document.createElement('div');
+        cell.className = 'day-cell' + (key === selectedDateKey ? ' selected' : '') + (hasTasks ? ' has-tasks' : '');
+        cell.innerHTML = `
+          <span class="day-name">${DAY_SHORT[i]}</span>
+          <span class="day-num">${d.getDate()}</span>
+          <span class="day-dot"></span>
+        `;
+        cell.addEventListener('click', () => {
+          selectedDateKey = key;
+          renderAll();
+        });
+        strip.appendChild(cell);
+      }
+    }
+
+    function renderWater() {
+      const day = getDayData(selectedDateKey);
+      const litres = Number(day.water || 0);
+      document.getElementById('waterLitres').textContent = litres.toFixed(1);
+      const goal = state.waterGoal || 2.5;
+      const pct = Math.min(1, Math.max(0.18, litres / goal));
+      const heightPct = 28 + pct * 48; // keeps wave nicely visible between 28% and 76%
+      document.getElementById('waterWaveWrap').style.height = `${heightPct}%`;
+    }
+
+    function renderTasksGauge() {
+      const day = getDayData(selectedDateKey);
+      const total = day.tasks.length;
+      const done = day.tasks.filter(t => t.done).length;
+      const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+
+      document.getElementById('tasksPct').textContent = `${pct}%`;
+      document.getElementById('tasksRatio').textContent = `${done} of ${total}`;
+
+      const arcLength = 216.77; // 270 deg of r=46 circle
+      const offset = arcLength - (arcLength * pct) / 100;
+      document.getElementById('gaugeProgress').style.strokeDashoffset = offset;
+    }
+
+    function renderSleep() {
+      const day = getDayData(selectedDateKey);
+      const mins = day.sleepMins ?? 452;
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      document.getElementById('sleepValue').innerHTML = `${h}<span class="sleep-unit">h</span>${String(m).padStart(2, '0')}<span class="sleep-unit">m</span>`;
+
+      const barsEl = document.getElementById('sleepBars');
+      barsEl.innerHTML = '';
+      const monday = getMondayOfWeek(parseDateKey(selectedDateKey));
+      const fallbackMins = [410, 500, 452, 310, 390, 340, 510];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        const key = toDateKey(d);
+        const val = state.days[key]?.sleepMins ?? fallbackMins[i];
+        const barPct = Math.min(100, Math.max(22, (val / 560) * 100));
+
+        const col = document.createElement('div');
+        col.className = 'sleep-col';
+        col.innerHTML = `
+          <div class="sleep-bar ${key === selectedDateKey ? 'active-day' : ''}" style="height:${barPct}%"></div>
+          <span class="sleep-day-lbl">${DAY_LETTER[i]}</span>
+        `;
+        barsEl.appendChild(col);
+      }
+    }
+
+    function renderUpNext() {
+      const day = getDayData(selectedDateKey);
+      const sorted = [...day.tasks].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const next = sorted.find(t => !t.done);
+      const titleEl = document.getElementById('upNextTitle');
+      const timeEl = document.getElementById('upNextTime');
+      const iconEl = document.getElementById('upNextIcon');
+
+      if (next) {
+        titleEl.textContent = next.title;
+        timeEl.textContent = formatTime12(next.time);
+        iconEl.textContent = next.icon || '🎯';
+      } else if (day.tasks.length > 0) {
+        titleEl.textContent = 'All done!';
+        timeEl.textContent = 'Great job today';
+        iconEl.textContent = '🎉';
+      } else {
+        titleEl.textContent = 'No tasks yet';
+        timeEl.textContent = 'Tap + to add';
+        iconEl.textContent = '✨';
+      }
+    }
+
+    function renderTaskList() {
+      const listEl = document.getElementById('taskList');
+      const day = getDayData(selectedDateKey);
+      const sorted = [...day.tasks].sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+      const visible = hideDone ? sorted.filter(t => !t.done) : sorted;
+
+      document.getElementById('toggleDoneBtn').textContent = hideDone ? 'Show done' : 'Hide done';
+
+      if (visible.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">${day.tasks.length > 0 ? 'Completed tasks are hidden.' : 'No tasks scheduled for this day. Tap + below to add one.'}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      visible.forEach(task => {
+        const row = document.createElement('div');
+        row.className = 'task-item' + (task.done ? ' done' : '');
+        row.innerHTML = `
+          <div class="task-icon">${task.icon || '🎯'}</div>
+          <div class="task-info">
+            <div class="task-title">${escapeHtml(task.title)}</div>
+            <div class="task-time">${formatTime12(task.time)}</div>
+          </div>
+          <button class="task-check" aria-label="Toggle task">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </button>
+        `;
+
+        row.querySelector('.task-check').addEventListener('click', (e) => {
+          e.stopPropagation();
+          task.done = !task.done;
+          saveState();
+          renderAll();
+        });
+
+        row.querySelector('.task-info').addEventListener('click', () => {
+          openTaskModal(task);
+        });
+
+        listEl.appendChild(row);
+      });
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function renderAll() {
+      renderHeader();
+      renderWeekStrip();
+      renderWater();
+      renderTasksGauge();
+      renderSleep();
+      renderUpNext();
+      renderTaskList();
+    }
+
+    // Emoji picker setup
+    function renderEmojiPicker() {
+      const wrap = document.getElementById('emojiPicker');
+      wrap.innerHTML = '';
+      EMOJIS.forEach(em => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emoji-opt' + (em === selectedEmoji ? ' selected' : '');
+        btn.textContent = em;
+        btn.addEventListener('click', () => {
+          selectedEmoji = em;
+          renderEmojiPicker();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    // Task Modal
+    function openTaskModal(task = null) {
+      editingTaskId = task ? task.id : null;
+      document.getElementById('taskModalHeading').textContent = task ? 'Edit Task' : 'New Task';
+      document.getElementById('taskTitleInput').value = task ? task.title : '';
+      document.getElementById('taskTimeInput').value = task ? task.time : '07:00';
+      selectedEmoji = task ? (task.icon || EMOJIS[0]) : EMOJIS[1];
+      document.getElementById('deleteTaskBtn').style.display = task ? 'block' : 'none';
+      renderEmojiPicker();
+      document.getElementById('taskModal').classList.add('open');
+      setTimeout(() => document.getElementById('taskTitleInput').focus(), 100);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Calendar Modal
+    function renderMonthCalendar() {
+      document.getElementById('calMonthLabel').textContent = `${MONTHS[calViewMonth]} ${calViewYear}`;
+      const grid = document.getElementById('calDaysGrid');
+      grid.innerHTML = '';
+
+      const firstDay = new Date(calViewYear, calViewMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Mon=0
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+      const prevMonthDays = new Date(calViewYear, calViewMonth, 0).getDate();
+
+      for (let i = startOffset - 1; i >= 0; i--) {
+        const btn = document.createElement('button');
+        btn.className = 'cal-day-btn other-month';
+        btn.textContent = prevMonthDays - i;
+        btn.disabled = true;
+        grid.appendChild(btn);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateObj = new Date(calViewYear, calViewMonth, d);
+        const key = toDateKey(dateObj);
+        const hasTasks = state.days[key]?.tasks?.length > 0;
+
+        const btn = document.createElement('button');
+        btn.className = 'cal-day-btn'
+          + (key === todayKey ? ' is-today' : '')
+          + (key === selectedDateKey ? ' is-selected' : '');
+        btn.innerHTML = `<span>${d}</span>${hasTasks ? '<span class="mini-dot"></span>' : ''}`;
+        btn.addEventListener('click', () => {
+          selectedDateKey = key;
+          renderAll();
+          closeModal('calendarModal');
+        });
+        grid.appendChild(btn);
+      }
+    }
+
+    // Event Listeners
+    document.getElementById('addWaterBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const day = getDayData(selectedDateKey);
+      day.water = Math.round(((day.water || 0) + 0.2) * 10) / 10;
+      saveState();
+      renderWater();
+      showToast(`+0.2L added (${day.water.toFixed(1)}L)`);
+    });
+
+    document.getElementById('waterCard').addEventListener('click', () => {
+      const day = getDayData(selectedDateKey);
+      document.getElementById('waterInput').value = (day.water || 0).toFixed(1);
+      document.getElementById('waterGoalInput').value = state.waterGoal || 2.5;
+      document.getElementById('waterModal').classList.add('open');
+    });
+
+    document.getElementById('saveWaterBtn').addEventListener('click', () => {
+      const day = getDayData(selectedDateKey);
+      day.water = Math.max(0, parseFloat(document.getElementById('waterInput').value) || 0);
+      state.waterGoal = Math.max(0.5, parseFloat(document.getElementById('waterGoalInput').value) || 2.5);
+      saveState();
+      renderWater();
+      closeModal('waterModal');
+    });
+
+    document.getElementById('sleepCard').addEventListener('click', () => {
+      const day = getDayData(selectedDateKey);
+      const mins = day.sleepMins ?? 452;
+      document.getElementById('sleepHoursInput').value = Math.floor(mins / 60);
+      document.getElementById('sleepMinsInput').value = mins % 60;
+      document.getElementById('sleepModal').classList.add('open');
+    });
+
+    document.getElementById('saveSleepBtn').addEventListener('click', () => {
+      const day = getDayData(selectedDateKey);
+      const h = Math.max(0, Math.min(16, parseInt(document.getElementById('sleepHoursInput').value, 10) || 0));
+      const m = Math.max(0, Math.min(59, parseInt(document.getElementById('sleepMinsInput').value, 10) || 0));
+      day.sleepMins = h * 60 + m;
+      saveState();
+      renderSleep();
+      closeModal('sleepModal');
+      showToast('Sleep updated');
+    });
+
+    document.getElementById('upNextCard').addEventListener('click', () => {
+      const day = getDayData(selectedDateKey);
+      const next = [...day.tasks].sort((a, b) => (a.time || '').localeCompare(b.time || '')).find(t => !t.done);
+      if (next) openTaskModal(next);
+      else openTaskModal();
+    });
+
+    document.getElementById('tasksCard').addEventListener('click', () => {
+      document.getElementById('taskList').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    document.getElementById('toggleDoneBtn').addEventListener('click', () => {
+      hideDone = !hideDone;
+      renderTaskList();
+    });
+
+    document.getElementById('openAddTaskBtn').addEventListener('click', () => openTaskModal());
+
+    document.getElementById('saveTaskBtn').addEventListener('click', () => {
+      const title = document.getElementById('taskTitleInput').value.trim();
+      const time = document.getElementById('taskTimeInput').value || '08:00';
+      if (!title) {
+        showToast('Please enter a task name');
+        return;
+      }
+      const day = getDayData(selectedDateKey);
+      if (editingTaskId) {
+        const t = day.tasks.find(x => x.id === editingTaskId);
+        if (t) {
+          t.title = title;
+          t.time = time;
+          t.icon = selectedEmoji;
+        }
+      } else {
+        day.tasks.push({
+          id: 't_' + Date.now(),
+          title,
+          time,
+          icon: selectedEmoji,
+          done: false
+        });
+      }
+      saveState();
+      renderAll();
+      closeModal('taskModal');
+    });
+
+    document.getElementById('deleteTaskBtn').addEventListener('click', () => {
+      if (!editingTaskId) return;
+      const day = getDayData(selectedDateKey);
+      day.tasks = day.tasks.filter(x => x.id !== editingTaskId);
+      saveState();
+      renderAll();
+      closeModal('taskModal');
+      showToast('Task deleted');
+    });
+
+    document.getElementById('openCalendarBtn').addEventListener('click', () => {
+      const d = parseDateKey(selectedDateKey);
+      calViewYear = d.getFullYear();
+      calViewMonth = d.getMonth();
+      renderMonthCalendar();
+      document.getElementById('calendarModal').classList.add('open');
+    });
+
+    document.getElementById('prevMonthBtn').addEventListener('click', () => {
+      calViewMonth--;
+      if (calViewMonth < 0) { calViewMonth = 11; calViewYear--; }
+      renderMonthCalendar();
+    });
+
+    document.getElementById('nextMonthBtn').addEventListener('click', () => {
+      calViewMonth++;
+      if (calViewMonth > 11) { calViewMonth = 0; calViewYear++; }
+      renderMonthCalendar();
+    });
+
+    document.getElementById('calTodayBtn').addEventListener('click', () => {
+      selectedDateKey = todayKey;
+      renderAll();
+      closeModal('calendarModal');
+    });
+
+    document.getElementById('jumpTodayBtn').addEventListener('click', () => {
+      selectedDateKey = todayKey;
+      renderAll();
+      showToast('Showing Today');
+    });
+
+    document.getElementById('streakBtn').addEventListener('click', () => {
+      showToast(`🔥 ${state.streak}-day consistency streak!`);
+    });
+
+    // Close modals
+    document.getElementById('closeTaskModalBtn').addEventListener('click', () => closeModal('taskModal'));
+    document.getElementById('closeWaterModalBtn').addEventListener('click', () => closeModal('waterModal'));
+    document.getElementById('closeSleepModalBtn').addEventListener('click', () => closeModal('sleepModal'));
+    document.getElementById('closeCalModalBtn').addEventListener('click', () => closeModal('calendarModal'));
+
+    document.querySelectorAll('.modal-backdrop').forEach(bg => {
+      bg.addEventListener('click', (e) => {
+        if (e.target === bg) bg.classList.remove('open');
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
